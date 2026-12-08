@@ -692,6 +692,16 @@ h1 {
 .empty-chart line { stroke: #d9e2dc; stroke-width: 1.5; }
 .empty-chart rect { fill: #e6eee8; }
 
+.receipt-section { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--color-border); }
+.receipt-section .eyebrow { margin-bottom: 14px; }
+.receipt-preview { display: grid; gap: 12px; align-items: center; }
+.receipt-image { max-width: 100%; max-height: 400px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+.receipt-link { display: inline-flex; align-items: center; gap: 10px; padding: 14px 18px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); color: var(--color-ink); text-decoration: none; font-size: 0.9rem; }
+.receipt-link:hover { border-color: var(--color-primary); }
+.pdf-icon { width: 20px; height: 20px; color: var(--color-primary); flex-shrink: 0; }
+.receipt-form { display: grid; gap: 12px; }
+.receipt-form .form-field { display: grid; gap: 6px; }
+
 @media (max-width: 600px) {
   .settings-nav { grid-template-columns: 1fr; }
   .settings-grid { grid-template-columns: 1fr; }
