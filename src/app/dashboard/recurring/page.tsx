@@ -23,14 +23,9 @@ export default async function RecurringPage() {
 
   const activeRules = rules.filter((rule) => rule.active);
   const pausedRules = rules.filter((rule) => !rule.active);
-  const activeAccounts = accounts.filter((account) => true);
 
   return (
     <main className="dashboard-shell">
-      <header className="dashboard-header">
-        <Link className="brand-mark" href="/dashboard"><span className="brand-icon" aria-hidden="true">F</span><span>Finance App</span></Link>
-        <Link className="secondary-button nav-button" href="/dashboard">Dashboard</Link>
-      </header>
       <section className="settings-heading">
         <p className="eyebrow">Recurring rules</p>
         <h1>Scheduled transactions</h1>

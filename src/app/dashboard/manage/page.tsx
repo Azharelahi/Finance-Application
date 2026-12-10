@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { AccountForm } from "@/features/accounts/account-form";
 import { ArchiveAccountButton } from "@/features/accounts/archive-account-button";
 import { CategoryForm } from "@/features/categories/category-form";
@@ -20,7 +19,6 @@ export default async function ManagePage() {
   const archivedCategories = categories.filter((category) => category.archivedAt);
 
   return <main className="dashboard-shell">
-    <header className="dashboard-header"><Link className="brand-mark" href="/dashboard"><span className="brand-icon" aria-hidden="true">F</span><span>Finance App</span></Link><Link className="secondary-button nav-button" href="/dashboard">Dashboard</Link></header>
     <section className="settings-heading"><p className="eyebrow">One place to manage</p><h1>Accounts & categories</h1><p className="intro">Add, edit, archive, or restore the lists you use when recording transactions.</p></section>
     <nav className="manage-jumps" aria-label="Manage sections"><a href="#accounts">Accounts <span>{activeAccounts.length}</span></a><a href="#categories">Categories <span>{activeCategories.length}</span></a><a href="#archived">Archived <span>{archivedAccounts.length + archivedCategories.length}</span></a></nav>
     <section className="manage-grid">

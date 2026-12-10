@@ -18,9 +18,6 @@ export default async function TransactionDetailPage({ params }: { params: Promis
 
   return (
     <main className="dashboard-shell">
-      <header className="dashboard-header">
-        <Link className="brand-mark" href="/dashboard/transactions">← Transactions</Link>
-      </header>
       <section className="settings-heading">
         <p className="eyebrow">{transaction.type === "INCOME" ? "Income" : "Expense"} · {formatCalendarDate(transaction.occurredAt)}</p>
         <h1>{transaction.description}</h1>

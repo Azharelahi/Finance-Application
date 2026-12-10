@@ -37,7 +37,6 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   const pageLink = (n: number) => { const p = new URLSearchParams(query); p.set("page", String(n)); return `?${p}`; };
   return (
     <main className="dashboard-shell">
-      <header className="dashboard-header"><Link className="brand-mark" href="/dashboard"><span className="brand-icon" aria-hidden="true">F</span><span>Finance App</span></Link><Link className="secondary-button nav-button" href="/dashboard">Dashboard</Link></header>
       <section className="settings-heading"><p className="eyebrow">Your activity</p><h1>Transactions</h1><p className="intro">Record, search, filter, and export activity in one place.</p><div className="transaction-actions"><Link className="primary-button nav-button" href="/dashboard/transactions?add=1#quick-add">Add transaction</Link><a className="secondary-button nav-button" href={`/api/dashboard/transactions.csv?${query}`}>Export CSV</a></div></section>
       <section className="transaction-browse" aria-labelledby="browse-title"><div className="manage-section-heading"><div><p className="eyebrow">Search and review</p><h2 id="browse-title">Find transactions</h2></div></div>
       <form className="transaction-search" method="get" action="/dashboard/transactions">

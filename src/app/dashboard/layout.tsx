@@ -1,7 +1,14 @@
-import type { ReactNode } from "react";
-import { requireUser } from "@/lib/auth-session";
+import Sidebar from "@/components/sidebar";
 
-export default async function DashboardLayout({ children }: { children: ReactNode }) {
-  await requireUser();
-  return children;
+export default function DashboardLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <div className="app-layout">
+      <Sidebar />
+      <main className="app-main">{children}</main>
+    </div>
+  );
 }

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { AccountForm } from "@/features/accounts/account-form";
 import { ArchiveAccountButton } from "@/features/accounts/archive-account-button";
 import { requireUser } from "@/lib/auth-session";
@@ -9,10 +8,6 @@ export default async function AccountsPage() {
   const accounts = await listActiveAccounts(user.id);
   return (
     <main className="dashboard-shell">
-      <header className="dashboard-header">
-        <Link className="brand-mark" href="/dashboard"><span className="brand-icon" aria-hidden="true">F</span><span>Finance App</span></Link>
-        <Link className="secondary-button nav-button" href="/dashboard">Dashboard</Link>
-      </header>
       <section className="settings-heading"><p className="eyebrow">Settings · accounts</p><h1>Your accounts</h1><p className="intro">Add the places where your money lives. Names are unique per user, without regard to capitalization.</p></section>
       <section className="settings-grid">
         <article className="settings-card"><h2>Add an account</h2><AccountForm /></article>

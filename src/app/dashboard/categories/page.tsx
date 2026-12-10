@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { CategoryForm } from "@/features/categories/category-form";
 import { ArchiveCategoryButton } from "@/features/categories/archive-category-button";
 import { requireUser } from "@/lib/auth-session";
@@ -9,10 +8,6 @@ export default async function CategoriesPage() {
   const categories = await listActiveCategories(user.id);
   return (
     <main className="dashboard-shell">
-      <header className="dashboard-header">
-        <Link className="brand-mark" href="/dashboard"><span className="brand-icon" aria-hidden="true">F</span><span>Finance App</span></Link>
-        <Link className="secondary-button nav-button" href="/dashboard">Dashboard</Link>
-      </header>
       <section className="settings-heading"><p className="eyebrow">Settings · categories</p><h1>Your categories</h1><p className="intro">Create categories for income, expenses, or both. Names are unique per user, without regard to capitalization.</p></section>
       <section className="settings-grid">
         <article className="settings-card"><h2>Add a category</h2><CategoryForm /></article>
