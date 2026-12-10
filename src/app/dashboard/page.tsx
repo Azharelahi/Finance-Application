@@ -49,6 +49,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <nav className="settings-nav" aria-label="Finance workspace">
         <Link className="settings-nav-card" href="/dashboard/transactions"><span className="setup-icon" aria-hidden="true">↕</span><span><strong>Transactions</strong><small>Review, filter, export, or add activity</small></span><span className="nav-arrow" aria-hidden="true">→</span></Link>
         <Link className="settings-nav-card" href="/dashboard/manage"><span className="setup-icon" aria-hidden="true">☷</span><span><strong>Accounts & categories</strong><small>{accountCount} accounts · {categoryCount} categories · archives</small></span><span className="nav-arrow" aria-hidden="true">→</span></Link>
+        <Link className="settings-nav-card" href="/dashboard/recurring"><span className="setup-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><span><strong>Recurring rules</strong><small>Scheduled transactions that run on a cadence</small></span><span className="nav-arrow" aria-hidden="true">→</span></Link>
       </nav>
 
       <section className="balance-section" aria-labelledby="range-title">
