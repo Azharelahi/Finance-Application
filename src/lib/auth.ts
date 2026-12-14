@@ -1,8 +1,11 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getSignUpEmailProblem, splitEmailAddress } from "@/lib/email-address";
+import { hasReceivableDomain } from "@/server/email/address-check";
 import { sendPasswordResetEmail } from "@/server/email";
 
 const secret = process.env.BETTER_AUTH_SECRET;
@@ -16,9 +19,18 @@ if (process.env.NODE_ENV === "production" && !process.env.SMTP_HOST) {
   throw new Error("SMTP_HOST must be configured in production for password reset email");
 }
 
+const baseURL = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+const trustedOrigins = [
+  ...new Set([
+    baseURL.replace(/\/$/, ""),
+    ...(process.env.NODE_ENV !== "production" ? ["http://localhost:3000", "http://127.0.0.1:3000"] : []),
+  ]),
+];
+
 export const auth = betterAuth({
   appName: "Finance App",
-  baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
+  baseURL,
+  trustedOrigins,
   secret: secret ?? "dev-only-secret-do-not-use-in-production-0000",
   database: prismaAdapter(prisma, {
     provider: "postgresql",
@@ -39,6 +51,23 @@ export const auth = betterAuth({
         }
       });
     },
+  },
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-up/email") return;
+      const email = (ctx.body as { email?: unknown } | undefined)?.email;
+      if (typeof email !== "string") return;
+      const problem = getSignUpEmailProblem(email);
+      if (problem) {
+        throw new APIError("BAD_REQUEST", { message: problem });
+      }
+      const parts = splitEmailAddress(email);
+      if (parts && !(await hasReceivableDomain(parts.domain))) {
+        throw new APIError("BAD_REQUEST", {
+          message: "That email domain doesn't seem to receive mail. Please check the address for typos.",
+        });
+      }
+    }),
   },
   user: {
     additionalFields: {

@@ -31,7 +31,13 @@ export function SignUpForm() {
     setBusy(false);
 
     if (error) {
-      setMessage("We could not create your account with those details. Check that the email is available and try again.");
+      if (error.code === "USER_ALREADY_EXISTS") {
+        setMessage("An account with this email already exists. Try signing in instead.");
+      } else if (error.message) {
+        setMessage(error.message);
+      } else {
+        setMessage("We could not create your account with those details. Check that the email is available and try again.");
+      }
       return;
     }
     window.location.assign("/dashboard");
