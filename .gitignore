@@ -13,7 +13,7 @@
 
 # local environment (commit .env.example only)
 .env*
-!.env.example
+.env.example*
 
 # logs and tooling
 npm-debug.log*
