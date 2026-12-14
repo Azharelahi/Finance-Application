@@ -998,3 +998,85 @@ h1 {
     padding-top: 0;
   }
 }
+
+/* Getting-started onboarding (new-user guidance) */
+.onboarding-card {
+  margin: 0 0 28px;
+  padding: 26px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.onboarding-card h2 {
+  margin: 0 0 8px;
+  font-size: 1.3rem;
+  letter-spacing: -0.025em;
+}
+
+.onboarding-card-compact h2 {
+  font-size: 1.15rem;
+}
+
+.onboarding-steps {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.onboarding-step {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-canvas);
+}
+
+.onboarding-step-number {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.onboarding-step.is-done .onboarding-step-number {
+  background: var(--color-primary);
+}
+
+.onboarding-step strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 1rem;
+}
+
+.onboarding-step p {
+  margin: 0 0 12px;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.onboarding-step p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 560px) {
+  .onboarding-card {
+    padding: 20px;
+  }
+
+  .onboarding-step {
+    padding: 16px;
+  }
+}

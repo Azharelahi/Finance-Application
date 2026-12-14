@@ -53,8 +53,9 @@ export function TransactionForm({ transaction, accountSelect, categories }: { tr
         <select className="form-input" id="transaction-type" name="type" value={type} onChange={onTypeChange}>
           <option value="EXPENSE">Expense</option><option value="INCOME">Income</option>
         </select>
+        <p className="field-hint">Income = money coming in. Expense = money going out.</p>
       </div>
-      <FormField label={`Amount${transaction ? ` (${transaction.currency})` : " (currency shown with account)"}`} name="amount" type="number" min="0.01" step="any" required defaultValue={transaction ? minorToMajorInput(transaction.amountMinor, transaction.currency) : ""} />
+      <FormField label={`Amount${transaction ? ` (${transaction.currency})` : " (currency shown with account)"}`} name="amount" type="number" min="0.01" step="any" required placeholder="0.00" hint="Always type a positive number — the Income/Expense choice above decides the direction." defaultValue={transaction ? minorToMajorInput(transaction.amountMinor, transaction.currency) : ""} />
       <div className="form-field">
         <label className="form-label" htmlFor="categoryId">Category <span className="optional-label">(optional)</span></label>
         <select className="form-input" id="categoryId" name="categoryId" value={categoryId} onChange={(event) => { setCategoryId(event.currentTarget.value); setCategoryNotice(false); }}>
@@ -70,8 +71,8 @@ export function TransactionForm({ transaction, accountSelect, categories }: { tr
             ? <p className="field-hint">That category doesn’t apply to {type.toLowerCase()}, so it was cleared. Choose a compatible category or update it in <Link href="/dashboard/manage#categories">category settings</Link>.</p>
             : <p className="field-hint">Choose a category that applies to {type.toLowerCase()}, or leave this blank. {unavailableCategories.length > 0 ? <>{unavailableCategories.map((category) => category.name).join(", ")} {unavailableCategories.length === 1 ? "only applies" : "only apply"} to the other transaction type. <Link href="/dashboard/manage#categories">Change category settings</Link>.</> : null}</p>}
       </div>
-      <FormField label="Date" name="occurredAt" type="date" required defaultValue={transaction ? formatCalendarDate(transaction.occurredAt) : formatCalendarDate(new Date())} />
-      <FormField label="Description" name="description" maxLength={240} required defaultValue={transaction?.description ?? ""} />
+      <FormField label="Date" name="occurredAt" type="date" required hint="The day the money actually moved. Defaults to today — change it if this happened earlier." defaultValue={transaction ? formatCalendarDate(transaction.occurredAt) : formatCalendarDate(new Date())} />
+      <FormField label="Description" name="description" maxLength={240} required placeholder="e.g. Weekly groceries at the market" hint="A short note so you remember what this was later." defaultValue={transaction?.description ?? ""} />
       {clientError || state.error ? <p className="form-message" role="alert">{clientError || state.error}</p> : null}
       {state.success ? <p className="form-success" role="status">{state.success}</p> : null}
       <button className="primary-button" type="submit" disabled={pending}>{pending ? "Saving…" : transaction ? "Save transaction" : "Record transaction"}</button>

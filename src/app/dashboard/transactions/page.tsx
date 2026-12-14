@@ -27,7 +27,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   const page = Math.max(1, Math.min(100000, Number.parseInt(scalar(params.page), 10) || 1));
   const [[transactions, count], accounts, categories, transactionCategories] = await Promise.all([
     listTransactions(user.id, filters, page),
-    prisma.financeAccount.findMany({ where: { ownerId: user.id }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    prisma.financeAccount.findMany({ where: { ownerId: user.id }, select: { id: true, name: true, archivedAt: true }, orderBy: { name: "asc" } }),
     prisma.category.findMany({ where: { ownerId: user.id }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
     listCategoryOptions(user.id),
   ]);
@@ -35,6 +35,24 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(filters)) if (value) query.set(key === "accountId" ? "account" : key === "categoryId" ? "category" : key, value);
   const pageLink = (n: number) => { const p = new URLSearchParams(query); p.set("page", String(n)); return `?${p}`; };
+  const hasActiveAccounts = accounts.some((account) => !account.archivedAt);
+  const hasFilters = Boolean(filters.q || filters.from || filters.to || filters.accountId || filters.categoryId || filters.type || filters.min || filters.max);
+  if (!hasActiveAccounts) {
+    return (
+      <main className="dashboard-shell">
+        <section className="settings-heading"><p className="eyebrow">Your activity</p><h1>Transactions</h1><p className="intro">Record, search, filter, and export activity in one place.</p></section>
+        <article className="empty-state onboarding-card">
+          <p className="eyebrow">Getting started</p>
+          <h2>First, create an account</h2>
+          <p>Every transaction belongs to an account — your bank account, cash wallet, or card. You don’t have any accounts yet, so there’s nothing to record against.</p>
+          <ol className="onboarding-steps">
+            <li className="onboarding-step"><span className="onboarding-step-number" aria-hidden="true">1</span><div><strong>Create an account</strong><p>Takes less than a minute. Give it a friendly name like “Everyday account”.</p><Link className="primary-button nav-button" href="/dashboard/manage#accounts">Create your first account</Link></div></li>
+            <li className="onboarding-step"><span className="onboarding-step-number" aria-hidden="true">2</span><div><strong>Then record a transaction here</strong><p>Choose <strong>Income</strong> for money coming in, or <strong>Expense</strong> for money going out.</p></div></li>
+          </ol>
+        </article>
+      </main>
+    );
+  }
   return (
     <main className="dashboard-shell">
       <section className="settings-heading"><p className="eyebrow">Your activity</p><h1>Transactions</h1><p className="intro">Record, search, filter, and export activity in one place.</p><div className="transaction-actions"><Link className="primary-button nav-button" href="/dashboard/transactions?add=1#quick-add">Add transaction</Link><a className="secondary-button nav-button" href={`/api/dashboard/transactions.csv?${query}`}>Export CSV</a></div></section>
@@ -52,14 +70,15 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
           <label className="filter-field">Account<select className="form-input" name="account" defaultValue={filters.accountId}><option value="">All accounts</option>{accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
           <label className="filter-field">Category<select className="form-input" name="category" defaultValue={filters.categoryId}><option value="">All categories</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
           <label className="filter-field">Type<select className="form-input" name="type" defaultValue={filters.type ?? ""}><option value="">Income and expense</option><option value="INCOME">Income</option><option value="EXPENSE">Expense</option></select></label>
-          <label className="filter-field">Minimum amount (minor units)<input className="form-input" inputMode="numeric" name="min" defaultValue={filters.min} /></label>
-          <label className="filter-field">Maximum amount (minor units)<input className="form-input" inputMode="numeric" name="max" defaultValue={filters.max} /></label>
+          <label className="filter-field">Minimum amount<input className="form-input" inputMode="numeric" name="min" defaultValue={filters.min} /></label>
+          <label className="filter-field">Maximum amount<input className="form-input" inputMode="numeric" name="max" defaultValue={filters.max} /></label>
           <div className="filter-actions"><button className="primary-button" type="submit">Apply filters</button><Link className="text-link" href={filters.q ? `/dashboard/transactions?q=${encodeURIComponent(filters.q)}` : "/dashboard/transactions"}>Clear filters</Link></div>
+          <p className="field-hint">Amount filters use minor units: 500 means $5.00 (or ₹5.00, etc.). Leave blank to ignore an amount.</p>
         </form>
       </details>
       <p className="result-count">{count} {count === 1 ? "transaction" : "transactions"}{count > 0 ? ` · Page ${page} of ${pages}` : ""}</p>
       <section className="settings-list" aria-label="Transactions">
-        {transactions.length === 0 ? <div className="empty-state"><h2>No matching transactions</h2><p>Try changing or clearing your filters.</p></div> : transactions.map((transaction) => (
+        {transactions.length === 0 ? (hasFilters ? <div className="empty-state"><h2>No matching transactions</h2><p>Nothing matches these filters. Try widening the dates or <Link href="/dashboard/transactions">clearing the filters</Link>.</p></div> : <div className="empty-state"><h2>No transactions yet</h2><p>This is where your income and expenses will appear. Record your first one — it takes less than a minute.</p><Link className="primary-button nav-button" href="/dashboard/transactions?add=1#quick-add">Record your first transaction</Link></div>) : transactions.map((transaction) => (
           <Link className="transaction-row" href={`/dashboard/transactions/${transaction.id}`} key={transaction.id}>
             <span className="transaction-copy"><strong>{transaction.description}</strong><small>{formatCalendarDate(transaction.occurredAt)} · {transaction.account.name}{transaction.category ? ` · ${transaction.category.name}` : ""}</small></span>
             <span className={`transaction-amount ${transaction.type === "INCOME" ? "income" : "expense"}`}>{transaction.type === "EXPENSE" ? "−" : "+"}{formatMinor(transaction.amountMinor, transaction.currency)}</span>

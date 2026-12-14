@@ -39,10 +39,9 @@ export function SignUpForm() {
 
   return (
     <form className="auth-form" onSubmit={handleSubmit} noValidate>
-      <FormField label="Your name" name="name" autoComplete="name" required maxLength={80} error={errors.name} />
-      <FormField label="Email address" name="email" type="email" autoComplete="email" required maxLength={254} error={errors.email} />
-      <FormField label="Password" name="password" type="password" autoComplete="new-password" required minLength={12} maxLength={128} error={errors.password} />
-      <p className="field-hint">Use 12 or more characters. A longer passphrase is easier to remember.</p>
+      <FormField label="Your name" name="name" autoComplete="name" required maxLength={80} placeholder="e.g. Alex Morgan" hint="So we can greet you by name on your dashboard." error={errors.name} />
+      <FormField label="Email address" name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com" hint="Used only to sign you in and to send password-reset links." error={errors.email} />
+      <FormField label="Password" name="password" type="password" autoComplete="new-password" required minLength={12} maxLength={128} placeholder="At least 12 characters" hint="Use 12 or more characters. A longer passphrase is easier to remember." error={errors.password} />
       {message ? <p className="form-message" role="alert">{message}</p> : null}
       <button className="primary-button" type="submit" disabled={busy}>
         {busy ? "Creating account…" : "Create account"}

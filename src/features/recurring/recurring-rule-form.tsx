@@ -149,6 +149,7 @@ export function RecurringRuleForm({
           <option value="EXPENSE">Expense</option>
           <option value="INCOME">Income</option>
         </select>
+        <p className="field-hint">Income = money coming in (e.g. salary). Expense = money going out (e.g. rent).</p>
       </div>
       <div className="form-field">
         <label className="form-label" htmlFor="rule-cadence">Cadence</label>
@@ -159,13 +160,14 @@ export function RecurringRuleForm({
           <option value="QUARTERLY">Quarterly</option>
           <option value="YEARLY">Yearly</option>
         </select>
+        <p className="field-hint">How often this repeats.</p>
       </div>
       <div className="form-field">
         <label className="form-label" htmlFor="rule-interval">Every</label>
         <input className="form-input" id="rule-interval" name="interval" type="number" min="1" max="365" value={interval} onChange={onIntervalChange} />
         <span>{cadence === "DAILY" ? "day(s)" : cadence === "WEEKLY" ? "week(s)" : cadence === "MONTHLY" ? "month(s)" : cadence === "QUARTERLY" ? "quarter(s)" : "year(s)"}</span>
       </div>
-      <FormField label={`Amount${rule ? ` (${rule.currency})` : " (currency shown with account)"}`} name="amount" type="number" min="0.01" step="any" required defaultValue={rule ? minorToMajorInput(rule.amountMinor, rule.currency) : ""} />
+      <FormField label={`Amount${rule ? ` (${rule.currency})` : " (currency shown with account)"}`} name="amount" type="number" min="0.01" step="any" required placeholder="0.00" hint="Always type a positive number — the Income/Expense choice above decides the direction." defaultValue={rule ? minorToMajorInput(rule.amountMinor, rule.currency) : ""} />
       <div className="form-field">
         <label className="form-label" htmlFor="rule-categoryId">Category <span className="optional-label">(optional)</span></label>
         <select className="form-input" id="rule-categoryId" name="categoryId" value={categoryId} onChange={(event) => { setCategoryId(event.currentTarget.value); setCategoryNotice(false); }}>
@@ -183,11 +185,11 @@ export function RecurringRuleForm({
         </select>
         <CategoryHint type={type} categoryNotice={categoryNotice} compatibleCategories={compatibleCategories} unavailableCategories={unavailableCategories} />
       </div>
-      <FormField label="Start date" name="startDate" type="date" required defaultValue={rule ? formatCalendarDate(rule.startDate) : formatCalendarDate(new Date())} />
-      <FormField label="Next run date" name="nextRunAt" type="date" required defaultValue={rule ? formatCalendarDate(rule.nextRunAt) : formatCalendarDate(new Date())} />
-      <FormField label="End date" name="endDate" type="date" defaultValue={rule?.endDate ? formatCalendarDate(rule.endDate) : ""} />
-      <FormField label="Timezone" name="timezone" defaultValue={rule?.timezone ?? "UTC"} />
-      <FormField label="Description" name="description" maxLength={240} required defaultValue={rule?.description ?? ""} />
+      <FormField label="Start date" name="startDate" type="date" required hint="The first date this should run." defaultValue={rule ? formatCalendarDate(rule.startDate) : formatCalendarDate(new Date())} />
+      <FormField label="Next run date" name="nextRunAt" type="date" required hint="When the next transaction will be created. Defaults to today." defaultValue={rule ? formatCalendarDate(rule.nextRunAt) : formatCalendarDate(new Date())} />
+      <FormField label="End date" name="endDate" type="date" hint="Leave blank if this never ends." defaultValue={rule?.endDate ? formatCalendarDate(rule.endDate) : ""} />
+      <FormField label="Timezone" name="timezone" placeholder="e.g. Asia/Karachi" hint="Your local timezone so dates land on the right day. Defaults to UTC." defaultValue={rule?.timezone ?? "UTC"} />
+      <FormField label="Description" name="description" maxLength={240} required placeholder="e.g. Monthly rent payment" hint="A short note so you recognise these transactions later." defaultValue={rule?.description ?? ""} />
       {clientError || state.error ? <p className="form-message" role="alert">{clientError || state.error}</p> : null}
       {state.success ? <p className="form-success" role="status">{state.success}</p> : null}
       <button className="primary-button" type="submit" disabled={pending}>{pending ? "Saving…" : rule ? "Save rule" : "Create rule"}</button>

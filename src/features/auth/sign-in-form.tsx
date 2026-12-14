@@ -33,8 +33,8 @@ export function SignInForm() {
 
   return (
     <form className="auth-form" onSubmit={handleSubmit} noValidate>
-      <FormField label="Email address" name="email" type="email" autoComplete="email" required maxLength={254} error={errors.email} />
-      <FormField label="Password" name="password" type="password" autoComplete="current-password" required maxLength={128} error={errors.password} />
+      <FormField label="Email address" name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com" error={errors.email} />
+      <FormField label="Password" name="password" type="password" autoComplete="current-password" required maxLength={128} placeholder="Your password" error={errors.password} />
       <div className="form-inline-link"><Link href="/forgot-password">Forgot password?</Link></div>
       {message ? <p className="form-message" role="alert">{message}</p> : null}
       <button className="primary-button" type="submit" disabled={busy}>
