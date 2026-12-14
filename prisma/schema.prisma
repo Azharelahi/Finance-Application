@@ -8,14 +8,14 @@ datasource db {
 }
 
 model User {
-  id              String           @id
+  id              String            @id
   name            String
-  email           String           @unique
-  emailVerified   Boolean          @default(false)
+  email           String            @unique
+  emailVerified   Boolean           @default(false)
   image           String?
-  role            String           @default("user")
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  role            String            @default("user")
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
   sessions        Session[]
   accounts        Account[]
   financeAccounts FinanceAccount[]
@@ -23,6 +23,8 @@ model User {
   transactions    Transaction[]
   receipts        Receipt[]
   recurringRules  RecurringRule[]
+  userPreferences UserPreferences[]
+  emailDeliveries MonthlySummaryDelivery[]
 
   @@map("user")
 }
@@ -207,4 +209,28 @@ model Receipt {
 
   @@index([ownerId])
   @@map("receipt")
+}
+
+model UserPreferences {
+  id        String @id @default(cuid())
+  userId    String @unique
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  optOut    Boolean @default(false)
+  timezone  String  @default("UTC")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("user_preferences")
+}
+
+model MonthlySummaryDelivery {
+  id      String @id @default(cuid())
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  period  String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, period])
+  @@index([userId])
+  @@map("monthly_summary_delivery")
 }
