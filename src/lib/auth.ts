@@ -3,7 +3,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { sendPasswordResetEmail } from "@/lib/email";
+import { sendPasswordResetEmail } from "@/server/email";
 
 const secret = process.env.BETTER_AUTH_SECRET;
 if (
@@ -19,7 +19,7 @@ if (process.env.NODE_ENV === "production" && !process.env.SMTP_HOST) {
 export const auth = betterAuth({
   appName: "Finance App",
   baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
-  secret: secret ?? "Azhar-na-ye-secret-rakha-ha",
+  secret: secret ?? "dev-only-secret-do-not-use-in-production-0000",
   database: prismaAdapter(prisma, {
     provider: "postgresql",
     transaction: true,

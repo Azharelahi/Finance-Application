@@ -2,10 +2,41 @@ import { randomBytes } from "crypto";
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "fs";
 import { join, resolve } from "path";
 
-const STORAGE_ROOT = resolve(process.env.RECEIPT_STORAGE_PATH ?? "./data/receipts");
+type StorageConfig =
+  | { kind: "supabase"; url: string; serviceRoleKey: string; bucket: string }
+  | { kind: "local"; root: string }
+  | { kind: "unconfigured" };
 
-if (!existsSync(STORAGE_ROOT)) {
-  mkdirSync(STORAGE_ROOT, { recursive: true });
+function getStorageConfig(): StorageConfig {
+  const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/$/, "");
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (supabaseUrl && serviceRoleKey) {
+    return {
+      kind: "supabase",
+      url: supabaseUrl,
+      serviceRoleKey,
+      bucket: process.env.SUPABASE_RECEIPT_BUCKET ?? "receipts",
+    };
+  }
+  if (process.env.NODE_ENV === "production") {
+    return { kind: "unconfigured" };
+  }
+  return { kind: "local", root: resolve(process.env.RECEIPT_STORAGE_PATH ?? "./data/receipts") };
+}
+
+let localRootEnsured = false;
+function ensureLocalRoot(root: string) {
+  if (!localRootEnsured) {
+    mkdirSync(root, { recursive: true });
+    localRootEnsured = true;
+  }
+}
+
+function supabaseHeaders(serviceRoleKey: string) {
+  return {
+    apikey: serviceRoleKey,
+    Authorization: `Bearer ${serviceRoleKey}`,
+  };
 }
 
 function sanitizeKey(key: string): string {
@@ -24,23 +55,73 @@ export function generateStorageKey(originalName: string): string {
 
 export async function storeFile(key: string, data: Buffer, contentType: string): Promise<void> {
   const safeKey = sanitizeKey(key);
-  const filePath = join(STORAGE_ROOT, safeKey);
-  writeFileSync(filePath, data);
+  const config = getStorageConfig();
+  if (config.kind === "supabase") {
+    const response = await fetch(
+      `${config.url}/storage/v1/object/${config.bucket}/${encodeURIComponent(safeKey)}`,
+      {
+        method: "POST",
+        headers: {
+          ...supabaseHeaders(config.serviceRoleKey),
+          "Content-Type": contentType,
+          "x-upsert": "true",
+        },
+        body: new Uint8Array(data),
+      },
+    );
+    if (!response.ok) {
+      throw new Error(`Receipt upload failed (${response.status})`);
+    }
+    return;
+  }
+  if (config.kind === "local") {
+    ensureLocalRoot(config.root);
+    writeFileSync(join(config.root, safeKey), data);
+    return;
+  }
+  throw new Error("Receipt storage is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.");
 }
 
 export async function getFile(key: string): Promise<{ data: Buffer; contentType: string } | null> {
   const safeKey = sanitizeKey(key);
-  const filePath = join(STORAGE_ROOT, safeKey);
-  if (!existsSync(filePath)) return null;
-  const data = readFileSync(filePath);
-  const contentType = getContentTypeFromExtension(safeKey);
-  return { data, contentType };
+  const config = getStorageConfig();
+  if (config.kind === "supabase") {
+    const response = await fetch(
+      `${config.url}/storage/v1/object/${config.bucket}/${encodeURIComponent(safeKey)}`,
+      { headers: supabaseHeaders(config.serviceRoleKey) },
+    );
+    if (response.status === 404) return null;
+    if (!response.ok) {
+      throw new Error(`Receipt download failed (${response.status})`);
+    }
+    return { data: Buffer.from(await response.arrayBuffer()), contentType: getContentTypeFromExtension(safeKey) };
+  }
+  if (config.kind === "local") {
+    const filePath = join(config.root, safeKey);
+    if (!existsSync(filePath)) return null;
+    return { data: readFileSync(filePath), contentType: getContentTypeFromExtension(safeKey) };
+  }
+  return null;
 }
 
 export async function deleteFile(key: string): Promise<void> {
   const safeKey = sanitizeKey(key);
-  const filePath = join(STORAGE_ROOT, safeKey);
-  if (existsSync(filePath)) unlinkSync(filePath);
+  const config = getStorageConfig();
+  if (config.kind === "supabase") {
+    await fetch(`${config.url}/storage/v1/object/${config.bucket}`, {
+      method: "DELETE",
+      headers: {
+        ...supabaseHeaders(config.serviceRoleKey),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ prefixes: [safeKey] }),
+    });
+    return;
+  }
+  if (config.kind === "local") {
+    const filePath = join(config.root, safeKey);
+    if (existsSync(filePath)) unlinkSync(filePath);
+  }
 }
 
 function getContentTypeFromExtension(key: string): string {
