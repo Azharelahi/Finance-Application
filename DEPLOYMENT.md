@@ -11,7 +11,7 @@ Recommended stack (all free tiers):
 
 1. Create a project at https://supabase.com/dashboard (free tier, region closest to your Vercel region).
 2. **Database** → Settings → Database → Connection string:
-   - `DATABASE_URL` = pooled connection string (port 6543, `?pgbouncer=true&connection_limit=1`)
+   - `DATABASE_URL` = **Session pooler** connection string (pooler host, port **5432**). Required: Better Auth sign-up runs in a DB transaction, which the Transaction pooler (port 6543) cannot support (`P2028` errors).
    - `DIRECT_URL` = direct connection string (port 5432) — used by Prisma migrations
 3. **Storage** → New bucket → name `receipts`, private (default). Copy the service role key from Settings → API.
 

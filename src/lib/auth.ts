@@ -23,7 +23,10 @@ const baseURL = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
 const trustedOrigins = [
   ...new Set([
     baseURL.replace(/\/$/, ""),
-    ...(process.env.NODE_ENV !== "production" ? ["http://localhost:3000", "http://127.0.0.1:3000"] : []),
+    // Always trust local origins so the app can be tested locally
+    // (both `next dev` and a local production build) without origin errors.
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
   ]),
 ];
 
