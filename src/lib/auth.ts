@@ -19,15 +19,18 @@ if (process.env.NODE_ENV === "production" && !process.env.SMTP_HOST) {
   throw new Error("SMTP_HOST must be configured in production for password reset email");
 }
 
-const baseURL = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+const vercelProductionOrigin = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : null;
+const vercelPreviewOrigin = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null;
+const baseURL =
+  process.env.BETTER_AUTH_URL ?? vercelProductionOrigin ?? vercelPreviewOrigin ?? "http://localhost:3000";
 const trustedOrigins = [
-  ...new Set([
-    baseURL.replace(/\/$/, ""),
-    // Always trust local origins so the app can be tested locally
-    // (both `next dev` and a local production build) without origin errors.
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-  ]),
+  ...new Set(
+    [baseURL.replace(/\/$/, ""), vercelProductionOrigin, vercelPreviewOrigin, "http://localhost:3000", "http://127.0.0.1:3000"].filter(
+      (value): value is string => Boolean(value),
+    ),
+  ),
 ];
 
 export const auth = betterAuth({
