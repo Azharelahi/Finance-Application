@@ -77,7 +77,7 @@ export default async function DashboardPage() {
             No accounts yet. <Link href="/dashboard/manage#accounts">Create your first account</Link> and its balance will appear here.
           </p>
         ) : (
-          <div className="balance-grid">{balances.map((account) => <article className="balance-card" key={account.id}><span>{account.name} · {account.currency}</span><strong>{account.balanceMinor >= 0 ? "+" : "-"}{formatMinor(Math.abs(account.balanceMinor), account.currency)}</strong></article>)}</div>
+          <div className="balance-grid">{balances.map((account) => <article className={`balance-card ${account.balanceMinor >= 0 ? "balance-card-positive" : "balance-card-negative"}`} key={account.id}><span>{account.name} · {account.currency}</span><strong className={account.balanceMinor >= 0 ? "balance-positive" : "balance-negative"}>{account.balanceMinor >= 0 ? "+" : "-"}{formatMinor(Math.abs(account.balanceMinor), account.currency)}</strong></article>)}</div>
         )}
       </section>
       <footer className="page-footer">Your financial information belongs to you.</footer>

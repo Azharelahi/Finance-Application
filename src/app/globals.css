@@ -576,14 +576,16 @@ h1 {
 .balance-card { display: grid; gap: 10px; padding: 18px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface); }
 .balance-card span { color: var(--color-muted); font-size: 0.86rem; }
 .balance-card strong { font-size: 1.25rem; }
+.balance-positive { color: #2f725a; }
+.balance-negative { color: #ba4c43; }
 .balance-empty { color: var(--color-muted); }
 .transaction-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 20px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface); color: var(--color-ink); text-decoration: none; }
 .transaction-row:hover { border-color: #b9d1c1; }
 .transaction-copy { display: grid; gap: 6px; }
 .transaction-copy small { color: var(--color-muted); }
 .transaction-amount { font-weight: 700; white-space: nowrap; }
-.transaction-amount.income { color: var(--color-primary); }
-.transaction-amount.expense { color: var(--color-ink); }
+.transaction-amount.income { color: #2f725a; }
+.transaction-amount.expense { color: #ba4c43; }
 .transaction-form-card { max-width: 580px; }
 .transaction-actions { display: flex; align-items: center; gap: 12px; }
 .filter-card { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; padding: 20px; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface); box-shadow: var(--shadow-card); }
