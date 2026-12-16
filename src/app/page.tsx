@@ -10,20 +10,28 @@ export default function HomePage() {
   return (
     <main className="page-shell">
       <section className="welcome-card" aria-labelledby="welcome-title">
-        <p className="eyebrow">Personal finance</p>
-        <h1 id="welcome-title">Your money, in one clear view.</h1>
-        <p className="intro">
-          A simple place to understand what comes in, what goes out, and what
-          you want to do next.
-        </p>
-        <div className="stage-note" role="status">
-          <span className="status-dot" aria-hidden="true" />
-          Create a private account or sign in to continue.
+        <div className="welcome-content">
+          <p className="eyebrow">Personal finance</p>
+          <h1 id="welcome-title">Your money, in one clear view.</h1>
+          <p className="intro">
+            A simple place to understand what comes in, what goes out, and what
+            you want to do next.
+          </p>
+          <div className="stage-note" role="status">
+            <span className="status-dot" aria-hidden="true" />
+            Create a private account or sign in to continue.
+          </div>
+          <div className="home-actions">
+            <Link className="primary-button home-cta" href="/sign-up">Create an account</Link>
+            <Link className="text-link" href="/sign-in">Sign in</Link>
+          </div>
         </div>
-        <div className="home-actions">
-          <Link className="primary-button home-cta" href="/sign-up">Create an account</Link>
-          <Link className="text-link" href="/sign-in">Sign in</Link>
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          className="welcome-photo"
+          src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&h=900&q=80"
+          alt="Calculator, notes, and coins used for personal budgeting"
+        />
       </section>
 
       <section className="feature-section" aria-labelledby="features-title">

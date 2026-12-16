@@ -38,12 +38,32 @@ body {
 
 .welcome-card {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: clamp(28px, 5vw, 64px);
+  align-items: center;
   overflow: hidden;
   padding: clamp(32px, 7vw, 72px);
   border: 1px solid rgb(255 255 255 / 75%);
   border-radius: var(--radius-card);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
+}
+
+.welcome-content {
+  position: relative;
+  z-index: 1;
+}
+
+.welcome-photo {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid rgb(255 255 255 / 80%);
+  border-radius: 18px;
+  object-fit: cover;
+  box-shadow: 0 18px 40px rgb(25 53 46 / 12%);
 }
 
 .welcome-card::after {
@@ -164,6 +184,14 @@ h1 {
 @media (max-width: 680px) {
   .page-shell {
     padding-top: 28px;
+  }
+
+  .welcome-card {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome-photo {
+    max-width: 320px;
   }
 
   .feature-section {
